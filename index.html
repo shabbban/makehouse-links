@@ -54,10 +54,11 @@ h2{font-size:23px;line-height:1.2;font-weight:800;text-align:left;margin:52px 0 
   <nav class="links" aria-label="Связаться с нами">
     <a class="btn" href="tel:+79887777740">Позвонить</a>
     <a class="btn" href="https://wa.me/79887777740" target="_blank" rel="noopener">WhatsApp</a>
+    <a class="btn" href="https://makehouse.group/" target="_blank" rel="noopener">Наш сайт</a>
     <span class="gap"></span>
-    <a class="btn accent" href="https://www.instagram.com/makehouse_mhk" target="_blank" rel="noopener">Instagram</a>
-    <a class="btn accent" href="https://www.youtube.com/@makehouse_mhk" target="_blank" rel="noopener">YouTube</a>
-    <a class="btn accent" href="https://t.me/makehouse_mhk" target="_blank" rel="noopener">Telegram</a>
+    <a class="btn accent" href="https://www.instagram.com/makehouse_mhk" target="_blank" rel="noopener" data-ios="instagram://user?username=makehouse_mhk" data-android="intent://instagram.com/_u/makehouse_mhk/#Intent;package=com.instagram.android;scheme=https;S.browser_fallback_url=https%3A%2F%2Fwww.instagram.com%2Fmakehouse_mhk;end">Instagram</a>
+    <a class="btn accent" href="https://www.youtube.com/@makehouse_mhk" target="_blank" rel="noopener" data-ios="youtube://www.youtube.com/@makehouse_mhk" data-android="intent://www.youtube.com/@makehouse_mhk#Intent;package=com.google.android.youtube;scheme=https;S.browser_fallback_url=https%3A%2F%2Fwww.youtube.com%2F%40makehouse_mhk;end">YouTube</a>
+    <a class="btn accent" href="https://t.me/makehouse_mhk" target="_blank" rel="noopener" data-ios="tg://resolve?domain=makehouse_mhk" data-android="intent://resolve?domain=makehouse_mhk#Intent;package=org.telegram.messenger;scheme=tg;S.browser_fallback_url=https%3A%2F%2Ft.me%2Fmakehouse_mhk;end">Telegram</a>
   </nav>
 
   <section aria-labelledby="objects">
@@ -80,6 +81,26 @@ h2{font-size:23px;line-height:1.2;font-weight:800;text-align:left;margin:52px 0 
   track.addEventListener('scroll',function(){
     mark(Math.round(track.scrollLeft/track.clientWidth));
   },{passive:true});
+
+  // Соцсети: на телефоне открываем сразу приложение, на компьютере — обычная ссылка
+  var ua=navigator.userAgent||'';
+  var isAndroid=/Android/i.test(ua);
+  var isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  [].slice.call(document.querySelectorAll('a[data-ios]')).forEach(function(a){
+    a.addEventListener('click',function(e){
+      var web=a.getAttribute('href');
+      if(isAndroid){
+        e.preventDefault();
+        window.location.href=a.getAttribute('data-android');
+      }else if(isIOS){
+        e.preventDefault();
+        var t=setTimeout(function(){ if(!document.hidden) window.location.href=web; },1500);
+        document.addEventListener('visibilitychange',function(){ if(document.hidden) clearTimeout(t); },{once:true});
+        window.location.href=a.getAttribute('data-ios');
+      }
+    });
+  });
+
   thumbs.forEach(function(t,i){
     t.addEventListener('click',function(){
       track.scrollTo({left:i*track.clientWidth,behavior:'smooth'});
